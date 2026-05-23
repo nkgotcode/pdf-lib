@@ -58,6 +58,7 @@ class PDFContext {
   rng: SimpleRNG;
 
   private readonly indirectObjects: Map<PDFRef, PDFObject>;
+  private shouldSortIndirectObjects = false;
 
   private pushGraphicsStateContentStreamRef?: PDFRef;
   private popGraphicsStateContentStreamRef?: PDFRef;
@@ -85,6 +86,7 @@ class PDFContext {
 
   register(object: PDFObject): PDFRef {
     const ref = this.nextRef();
+    this.shouldSortIndirectObjects = true;
     this.assign(ref, object);
     return ref;
   }
@@ -179,9 +181,10 @@ class PDFContext {
   }
 
   enumerateIndirectObjects(): [PDFRef, PDFObject][] {
-    return Array.from(this.indirectObjects.entries()).sort(
-      byAscendingObjectNumber,
-    );
+    const indirectObjects = Array.from(this.indirectObjects.entries());
+    return this.shouldSortIndirectObjects
+      ? indirectObjects.sort(byAscendingObjectNumber)
+      : indirectObjects;
   }
 
   obj(literal: null | undefined): typeof PDFNull;
